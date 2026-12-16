@@ -1,0 +1,137 @@
+manifest_version: "1.4.0"
+simulation_id: tesis-demo-2026
+seed: 2026
+generated_at: "2026-01-01T00:00:00Z"
+
+term:
+  id: SIM-2026-1
+  code: SIM-2026-1
+  name: Periodo sintético 2026-1
+  part_of_term: SIM-FULL
+  starts_on: "2026-01-12"
+  ends_on: "2026-05-16"
+
+population:
+  student_count: 300
+  students_with_enrollments: 260
+  students_without_enrollments: 40
+  baseline_request_students: 30
+  interactive_student_accounts: 8
+
+interactive_base_schedules:
+  SYN-STU-0031:
+    - {course_code: CMP-1001, component: T, index: 1}
+    - {course_code: CMP-3003, component: T, index: 1}
+  SYN-STU-0032:
+    - {course_code: CMP-5007, component: T, index: 1}
+    - {course_code: MAC-5992, component: T, index: 1}
+  SYN-STU-0033:
+    - {course_code: MAC-5001, component: T, index: 1}
+    - {course_code: CMP-5002, component: T, index: 1}
+  SYN-STU-0034:
+    - {course_code: CMP-5992, component: T, index: 1}
+    - {course_code: CMP-3002, component: T, index: 2}
+  SYN-STU-0035:
+    - {course_code: MAC-4003, component: T, index: 1}
+    - {course_code: MAC-4081, component: T, index: 1}
+  SYN-STU-0036:
+    - {course_code: MAC-4080, component: T, index: 1}
+    - {course_code: MAC-4002, component: T, index: 2}
+  SYN-STU-0037:
+    - {course_code: CMP-3004, component: T, index: 2}
+    - {course_code: CMP-5001, component: T, index: 1}
+  SYN-STU-0038:
+    - {course_code: CMP-4004E, component: T, index: 1}
+    - {course_code: CMP-4006E, component: T, index: 1}
+
+application_seed:
+  baseline_request_count: 36
+  status_distribution:
+    SUBMITTED: 10
+    UNDER_REVIEW: 6
+    INFORMATION_REQUIRED: 4
+    PERMIT_GRANTED_NOT_ENROLLED: 4
+    ENROLLED: 4
+    REJECTED: 4
+    WITHDRAWN: 4
+
+capacity_distribution:
+  20: 33
+  22: 7
+  24: 13
+  26: 12
+  30: 5
+
+schedule:
+  day_patterns: [M, T, W, R, MW, TR]
+  theory_and_exercise_minutes: 85
+  laboratory_minutes: 170
+  starts_at: ["08:00", "10:00", "12:00", "14:00", "16:00"]
+  rooms: [SIM-A101, SIM-A102, SIM-A103, SIM-A201, SIM-A202, SIM-LAB201]
+
+courses:
+  - {code: MAC-1001, title: Taller de MAC, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-4002, title: Aprendizaje Automático, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 0}
+  - {code: MAC-4003, title: Modelos Gráfico Probabilístico, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-4004, title: Ingeniería de Datos, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-4005, title: Procesamiento Lenguaje Natural, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-4080, title: Procesos Estocásticos, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-4081, title: Redes Neuronales Artificiales, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-5001, title: Visión por Computadora, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: MAC-5992, title: Proyecto Integrador MAC, credits: 5, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+
+  - {code: CMP-1001, title: Taller de Ing. Cs. Computación, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-1002, title: Programación en Python +Ej, credits: 3, provenance: PUBLIC_VERIFIED, T: 6, J: 6, L: 0}
+  - {code: CMP-1101, title: Programación en C++ +EJ, credits: 3, provenance: PUBLIC_VERIFIED, T: 8, J: 8, L: 0}
+  - {code: CMP-2102, title: Programación Avanzada en C++, credits: 3, provenance: PUBLIC_VERIFIED, prerequisites: [CMP-1101], T: 2, J: 0, L: 0}
+  - {code: CMP-2104, title: Prog. Asistida de Aplicaciones, credits: 3, provenance: PUBLIC_VERIFIED, prerequisites: [CMP-2102], T: 2, J: 0, L: 0}
+  - {code: CMP-3002, title: Estructuras de Datos, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 0}
+  - {code: CMP-3003, title: Diseño de Sistemas, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 0}
+  - {code: CMP-3004, title: Organización de Computadores, credits: 3, provenance: PUBLIC_VERIFIED, T: 3, J: 0, L: 0}
+  - {code: CMP-3005, title: Teoría de la Computación, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 0}
+  - {code: CMP-3080, title: Programación Avanzada Python, credits: 3, provenance: LOCAL_REFERENCE, T: 1, J: 0, L: 0}
+  - {code: CMP-4002, title: Base de Datos, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-4003, title: Sistemas Operativos, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 0}
+  - {code: CMP-4004E, title: Artificial Intelligence, credits: 3, provenance: PUBLIC_VERIFIED, prerequisites: [ESL-0006], T: 2, J: 0, L: 0}
+  - {code: CMP-4005, title: Redes +Lab, credits: 3, provenance: PUBLIC_VERIFIED, T: 2, J: 0, L: 2}
+  - {code: CMP-4006E, title: Cloud Computing, credits: 3, provenance: LOCAL_REFERENCE, T: 1, J: 0, L: 0}
+  - {code: CMP-4007, title: Algoritmos Avanzados, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-4008, title: Desarrollo de Software Moderno, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-5001, title: Aplicaciones Distribuidas, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-5002, title: Fund. Ciencia de Datos, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-5006E, title: Computer Security, credits: 3, provenance: LOCAL_REFERENCE, T: 1, J: 0, L: 0}
+  - {code: CMP-5007, title: Hacking Ético, credits: 3, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+  - {code: CMP-5992, title: Proyecto Integrador CMP, credits: 5, provenance: PUBLIC_VERIFIED, T: 1, J: 0, L: 0}
+
+linkages:
+  - course_code: CMP-1002
+    kind: GROUP
+    theory_group: SYN-GRP-CMP1002-T
+    related_group: SYN-GRP-CMP1002-J
+  - course_code: CMP-1101
+    kind: GROUP
+    theory_group: SYN-GRP-CMP1101-T
+    related_group: SYN-GRP-CMP1101-J
+  - course_code: CMP-4005
+    kind: PAIRS
+    pairs:
+      - {theory_group: SYN-GRP-CMP4005-T1, related_group: SYN-GRP-CMP4005-L1}
+      - {theory_group: SYN-GRP-CMP4005-T2, related_group: SYN-GRP-CMP4005-L2}
+
+scenarios:
+  single_full:
+    course_code: MAC-1001
+    requested: {T: 1}
+    success_transition: OPEN_SINGLE_FULL_SEAT
+  linked_capacity_loss:
+    course_code: CMP-1002
+    requested: {T: 1, J: 1}
+    first_alternative: {T: 2, J: 2}
+    second_alternative: {T: 3, J: 3}
+  conflict_and_clarification:
+    course_code: CMP-2102
+    requested: {T: 1}
+    conflicting_alternative: {T: 2}
+    conflict_anchor: {course_code: CMP-3005, T: 1}
+    success_transition: OPEN_CLARIFIED_REQUESTED_SEAT
+

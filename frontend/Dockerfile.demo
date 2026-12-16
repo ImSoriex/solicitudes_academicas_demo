@@ -1,0 +1,14 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build:demo
+
+FROM nginx:1.27-alpine
+ENV PORT=80 \
+    BACKEND_PRIVATE_HOST=backend.railway.internal \
+    BACKEND_PRIVATE_PORT=8000
+COPY nginx.railway.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80

@@ -1,0 +1,244 @@
+services:
+  banner-simulator:
+    build:
+      context: .
+      dockerfile: banner-simulator/Dockerfile
+    environment:
+      BANNER_SIMULATOR_DATABASE_URL: sqlite:////data/banner-simulator.db
+      BANNER_SIMULATOR_MANIFEST_PATH: /app/config/simulation-manifest.yaml
+      BANNER_SIMULATOR_API_KEY: ${BANNER_SIMULATOR_API_KEY:-simulator-local-service-key}
+      BANNER_SIMULATOR_ADMIN_KEY: ${BANNER_SIMULATOR_ADMIN_KEY:-simulator-local-admin-key}
+      BANNER_SIMULATOR_DEMO_MODE: ${DEMO_MODE:-true}
+      BANNER_SIMULATOR_PROVIDER: simulator
+    volumes:
+      - banner_simulator_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-solicitudes}
+      POSTGRES_USER: ${POSTGRES_USER:-solicitudes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solicitudes_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://solicitudes:solicitudes_local@db:5432/solicitudes}
+      SESSION_SECRET: ${SESSION_SECRET:-desarrollo-local-cambiar}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:5173}
+      EMAIL_MODE: ${EMAIL_MODE:-disabled}
+      EMAIL_FROM: ${EMAIL_FROM:-Solicitudes académicas <no-reply@example.com>}
+      EMAIL_SUBJECT_PREFIX: ${EMAIL_SUBJECT_PREFIX:-[Solicitudes]}
+      EMAIL_RECIPIENT_ALLOWLIST: ${EMAIL_RECIPIENT_ALLOWLIST:-}
+      EMAIL_MAX_ATTEMPTS: ${EMAIL_MAX_ATTEMPTS:-3}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-false}
+      SMTP_TIMEOUT_SECONDS: ${SMTP_TIMEOUT_SECONDS:-10}
+      ACADEMIC_DATA_MAX_AGE_HOURS: ${ACADEMIC_DATA_MAX_AGE_HOURS:-24}
+      EXPORT_PSEUDONYM_SECRET: ${EXPORT_PSEUDONYM_SECRET:-desarrollo-local-pseudonimos-cambiar}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      BANNER_PROVIDER: ${BANNER_PROVIDER:-simulator}
+      SIMULATION_ID: ${SIMULATION_ID:-tesis-demo-2026}
+      SYNTHETIC_DATA_SEED: ${SYNTHETIC_DATA_SEED:-2026}
+      SYNTHETIC_STUDENT_COUNT: ${SYNTHETIC_STUDENT_COUNT:-300}
+      SEEDED_REQUEST_COUNT: ${SEEDED_REQUEST_COUNT:-36}
+      DEMO_ACCOUNT_SEED_ENABLED: ${DEMO_ACCOUNT_SEED_ENABLED:-true}
+      DEMO_STUDENT_PASSWORD: "${DEMO_STUDENT_PASSWORD:-EstudianteDemoLocal2026#}"
+      DEMO_COORDINATOR_PASSWORD: "${DEMO_COORDINATOR_PASSWORD:-CoordinacionDemoLocal2026#}"
+      DEMO_ASSISTANT_PASSWORD: "${DEMO_ASSISTANT_PASSWORD:-AsistenciaDemoLocal2026#}"
+      BANNER_SIMULATOR_BASE_URL: ${BANNER_SIMULATOR_BASE_URL:-http://banner-simulator:8080}
+      BANNER_SIMULATOR_API_KEY: ${BANNER_SIMULATOR_API_KEY:-simulator-local-service-key}
+      BANNER_SIMULATOR_ADMIN_KEY: ${BANNER_SIMULATOR_ADMIN_KEY:-simulator-local-admin-key}
+      BANNER_CACHE_TTL_SECONDS: ${BANNER_CACHE_TTL_SECONDS:-120}
+      BANNER_STALE_FALLBACK_SECONDS: ${BANNER_STALE_FALLBACK_SECONDS:-86400}
+      BANNER_REQUEST_TIMEOUT_MS: ${BANNER_REQUEST_TIMEOUT_MS:-2500}
+      BANNER_MAX_RETRIES: ${BANNER_MAX_RETRIES:-1}
+      BANNER_CIRCUIT_FAILURE_THRESHOLD: ${BANNER_CIRCUIT_FAILURE_THRESHOLD:-3}
+      BANNER_CIRCUIT_OPEN_SECONDS: ${BANNER_CIRCUIT_OPEN_SECONDS:-30}
+      INTERNAL_DEMO_API_KEY: ${INTERNAL_DEMO_API_KEY:-demo-local-internal-key}
+      SIMULATION_MANIFEST_PATH: /config/simulation-manifest.yaml
+      WATCHFILES_FORCE_POLLING: "true"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app"]
+    volumes:
+      - ./backend:/app
+      - ./config:/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      banner-simulator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "8000:8000"
+
+  frontend:
+    profiles: ["production"]
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+  pgadmin:
+    image: dpage/pgadmin4:9.17
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin_local}
+      PGADMIN_DISABLE_POSTFIX: "1"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+
+  mailpit:
+    profiles: ["mail", "test"]
+    image: axllent/mailpit:v1.32.0
+    environment:
+      MP_MAX_MESSAGES: 1000
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  test-db:
+    profiles: ["test"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: solicitudes_test
+      POSTGRES_USER: solicitudes_test
+      POSTGRES_PASSWORD: solicitudes_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solicitudes_test -d solicitudes_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  test-banner-simulator:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: banner-simulator/Dockerfile
+    environment:
+      BANNER_SIMULATOR_DATABASE_URL: sqlite:////tmp/backend-test-banner.db
+      BANNER_SIMULATOR_MANIFEST_PATH: /app/config/simulation-manifest.yaml
+      BANNER_SIMULATOR_API_KEY: simulator-backend-test-service-key
+      BANNER_SIMULATOR_ADMIN_KEY: simulator-backend-test-admin-key
+      BANNER_SIMULATOR_DEMO_MODE: "true"
+      BANNER_SIMULATOR_PROVIDER: simulator
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/ready')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  backend-tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://solicitudes_test:solicitudes_test@test-db:5432/solicitudes_test
+      SESSION_SECRET: pruebas-locales
+      SESSION_COOKIE_SECURE: "false"
+      APP_PUBLIC_URL: http://frontend.test
+      EMAIL_MODE: mailpit
+      EMAIL_FROM: Solicitudes pruebas <no-reply@example.com>
+      EMAIL_SUBJECT_PREFIX: "[Pruebas solicitudes]"
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAILPIT_API_URL: http://mailpit:8025
+      ACADEMIC_DATA_MAX_AGE_HOURS: 24
+      EXPORT_PSEUDONYM_SECRET: pruebas-pseudonimos-no-usar-en-produccion
+      DEMO_MODE: "true"
+      BANNER_PROVIDER: simulator
+      SIMULATION_ID: tesis-demo-2026
+      SYNTHETIC_DATA_SEED: 2026
+      SYNTHETIC_STUDENT_COUNT: 300
+      SEEDED_REQUEST_COUNT: 36
+      DEMO_ACCOUNT_SEED_ENABLED: "true"
+      DEMO_STUDENT_PASSWORD: "EstudianteDemoPruebas2026#"
+      DEMO_COORDINATOR_PASSWORD: "CoordinacionDemoPruebas2026#"
+      DEMO_ASSISTANT_PASSWORD: "AsistenciaDemoPruebas2026#"
+      BANNER_SIMULATOR_BASE_URL: http://test-banner-simulator:8080
+      BANNER_SIMULATOR_API_KEY: simulator-backend-test-service-key
+      BANNER_SIMULATOR_ADMIN_KEY: simulator-backend-test-admin-key
+      BANNER_CACHE_TTL_SECONDS: 120
+      BANNER_STALE_FALLBACK_SECONDS: 86400
+      BANNER_REQUEST_TIMEOUT_MS: 2500
+      BANNER_MAX_RETRIES: 1
+      BANNER_CIRCUIT_FAILURE_THRESHOLD: 3
+      BANNER_CIRCUIT_OPEN_SECONDS: 30
+      INTERNAL_DEMO_API_KEY: demo-test-internal-key
+      SIMULATION_MANIFEST_PATH: /config/simulation-manifest.yaml
+    command: ["sh", "-c", "python -m tests.reset_database && alembic upgrade head && pytest"]
+    volumes:
+      - ./backend:/app
+      - ./config:/config:ro
+    depends_on:
+      test-db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      test-banner-simulator:
+        condition: service_healthy
+
+  banner-simulator-tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: banner-simulator/Dockerfile
+    environment:
+      BANNER_SIMULATOR_DATABASE_URL: sqlite:////tmp/banner-simulator-test.db
+      BANNER_SIMULATOR_MANIFEST_PATH: /app/config/simulation-manifest.yaml
+      BANNER_SIMULATOR_API_KEY: simulator-test-service-key
+      BANNER_SIMULATOR_ADMIN_KEY: simulator-test-admin-key
+      BANNER_SIMULATOR_DEMO_MODE: "true"
+      BANNER_SIMULATOR_PROVIDER: simulator
+    command: ["python", "-m", "pytest", "-q", "/app/tests"]
+    volumes:
+      - ./banner-simulator/tests:/app/tests:ro
+    tmpfs:
+      - /tmp
+
+volumes:
+  banner_simulator_data:
+  postgres_data:
+  pgadmin_data:

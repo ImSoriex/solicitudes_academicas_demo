@@ -1,0 +1,32 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+dist/
+coverage/
+*.log
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+.coverage
+
+# Configuración local de asistentes y editores
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+
+# Datos reales o exportaciones institucionales
+seed/raw/
+data/raw/
+*.xlsx
+*.xls
+
+# Recursos visuales institucionales suministrados localmente
+estilos_usfq/
